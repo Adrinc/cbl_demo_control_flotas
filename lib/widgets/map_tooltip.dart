@@ -19,11 +19,11 @@ class MapTooltip extends StatelessWidget {
 
     return Positioned(
       left: position.dx,
-      top: position.dy - 120,
+      top: position.dy - 180,
       child: Material(
         color: Colors.transparent,
         child: Container(
-          constraints: const BoxConstraints(maxWidth: 250),
+          constraints: const BoxConstraints(maxWidth: 280),
           decoration: BoxDecoration(
             color: theme.cardBackground,
             borderRadius: BorderRadius.circular(12),
@@ -40,7 +40,7 @@ class MapTooltip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header con ID y estado
+              // Header con imagen del vehículo
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -51,39 +51,98 @@ class MapTooltip extends StatelessWidget {
                   ),
                 ),
                 child: Row(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      _getVehicleIcon(),
-                      color: _getStatusColor(theme),
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      vehicle.id,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: theme.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
+                    // Imagen del vehículo
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
+                      width: 60,
+                      height: 60,
                       decoration: BoxDecoration(
-                        color: _getStatusColor(theme),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        vehicle.status.displayName,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: _getStatusColor(theme).withOpacity(0.3),
+                          width: 2,
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _getStatusColor(theme).withOpacity(0.15),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Image.asset(
+                            _getVehicleImagePath(),
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Icon(
+                                _getVehicleIcon(),
+                                color: _getStatusColor(theme),
+                                size: 30,
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // ID y estado
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            vehicle.id,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: theme.textPrimary,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _getStatusColor(theme),
+                              borderRadius: BorderRadius.circular(6),
+                              boxShadow: [
+                                BoxShadow(
+                                  color:
+                                      _getStatusColor(theme).withOpacity(0.3),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _getStatusIcon(),
+                                  size: 12,
+                                  color: Colors.white,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  vehicle.status.displayName,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -164,6 +223,30 @@ class MapTooltip extends StatelessWidget {
         return Icons.airport_shuttle;
       case VehicleType.car:
         return Icons.directions_car;
+    }
+  }
+
+  IconData _getStatusIcon() {
+    switch (vehicle.status) {
+      case VehicleStatus.active:
+        return Icons.check_circle;
+      case VehicleStatus.maintenance:
+        return Icons.build_circle;
+      case VehicleStatus.stopped:
+        return Icons.pause_circle;
+      case VehicleStatus.alert:
+        return Icons.warning;
+    }
+  }
+
+  String _getVehicleImagePath() {
+    switch (vehicle.type) {
+      case VehicleType.truck:
+        return '/images/autos/trk.png';
+      case VehicleType.van:
+        return '/images/autos/van.png';
+      case VehicleType.car:
+        return '/images/autos/car.png';
     }
   }
 }

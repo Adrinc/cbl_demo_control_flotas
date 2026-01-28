@@ -23,135 +23,140 @@ class VehicleMarker extends StatelessWidget {
     final theme = AppTheme.of(context);
     final statusColor = _getStatusColor(theme);
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Stack(
-        alignment: Alignment.center,
-        clipBehavior: Clip.none,
-        children: [
-          // Pulso animado para vehículo seleccionado
-          if (isSelected)
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0.8, end: 1.2),
-              duration: const Duration(milliseconds: 800),
-              curve: Curves.easeInOut,
-              builder: (context, scale, child) {
-                return Transform.scale(
-                  scale: scale,
-                  child: Container(
-                    width: 50,
-                    height: 50,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: statusColor.withOpacity(0.2),
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Stack(
+          alignment: Alignment.center,
+          clipBehavior: Clip.none,
+          children: [
+            // Pulso animado para vehículo seleccionado
+            if (isSelected)
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0.8, end: 1.2),
+                duration: const Duration(milliseconds: 800),
+                curve: Curves.easeInOut,
+                builder: (context, scale, child) {
+                  return Transform.scale(
+                    scale: scale,
+                    child: Container(
+                      width: 50,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: statusColor.withOpacity(0.2),
+                      ),
                     ),
-                  ),
-                );
-              },
-              onEnd: () {
-                // Reiniciar animación
-                if (isSelected) {
-                  // La animación se repite automáticamente con TweenAnimationBuilder
-                }
-              },
-            ),
-
-          // Marcador principal
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: statusColor,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: isSelected ? Colors.white : statusColor.withOpacity(0.5),
-                width: isSelected ? 3 : 2,
+                  );
+                },
+                onEnd: () {
+                  // Reiniciar animación
+                  if (isSelected) {
+                    // La animación se repite automáticamente con TweenAnimationBuilder
+                  }
+                },
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.3),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+
+            // Marcador principal
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: statusColor,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color:
+                      isSelected ? Colors.white : statusColor.withOpacity(0.5),
+                  width: isSelected ? 3 : 2,
                 ),
-                if (isSelected)
+                boxShadow: [
                   BoxShadow(
-                    color: statusColor.withOpacity(0.5),
-                    blurRadius: 12,
-                    spreadRadius: 2,
+                    color: Colors.black.withOpacity(0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
                   ),
-              ],
-            ),
-            child: Center(
-              child: Icon(
-                _getVehicleIcon(),
-                size: 20,
-                color: Colors.white,
-              ),
-            ),
-          ),
-
-          // Badge de alerta si tiene alertas
-          if (vehicle.hasAlerts)
-            Positioned(
-              top: -2,
-              right: -2,
-              child: Container(
-                width: 14,
-                height: 14,
-                decoration: BoxDecoration(
-                  color: theme.vehicleAlert,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.warning,
-                    size: 8,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-
-          // Etiqueta con ID del vehículo
-          if (showLabel || isSelected)
-            Positioned(
-              top: -24,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: theme.cardBackground,
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: statusColor, width: 1),
-                  boxShadow: [
+                  if (isSelected)
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
+                      color: statusColor.withOpacity(0.5),
+                      blurRadius: 12,
+                      spreadRadius: 2,
                     ),
-                  ],
-                ),
-                child: Text(
-                  vehicle.id,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: theme.textPrimary,
-                  ),
+                ],
+              ),
+              child: Center(
+                child: Icon(
+                  _getVehicleIcon(),
+                  size: 20,
+                  color: Colors.white,
                 ),
               ),
             ),
 
-          // Indicador de dirección (flecha) si está en movimiento
-          if (vehicle.isMoving)
-            Positioned(
-              bottom: -8,
-              child: CustomPaint(
-                size: const Size(12, 8),
-                painter: _DirectionArrowPainter(color: statusColor),
+            // Badge de alerta si tiene alertas
+            if (vehicle.hasAlerts)
+              Positioned(
+                top: -2,
+                right: -2,
+                child: Container(
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: theme.vehicleAlert,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2),
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.warning,
+                      size: 8,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
               ),
-            ),
-        ],
+
+            // Etiqueta con ID del vehículo
+            if (showLabel || isSelected)
+              Positioned(
+                top: -24,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: theme.cardBackground,
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: statusColor, width: 1),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    vehicle.id,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: theme.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+
+            // Indicador de dirección (flecha) si está en movimiento
+            if (vehicle.isMoving)
+              Positioned(
+                bottom: -8,
+                child: CustomPaint(
+                  size: const Size(12, 8),
+                  painter: _DirectionArrowPainter(color: statusColor),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

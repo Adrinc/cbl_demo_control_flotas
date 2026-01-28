@@ -104,6 +104,7 @@ class FleetAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   void _showNavigationDrawer(BuildContext context) {
     final theme = AppTheme.of(context);
+    final currentRoute = GoRouterState.of(context).uri.toString();
 
     showModalBottomSheet(
       context: context,
@@ -111,14 +112,26 @@ class FleetAppBar extends StatelessWidget implements PreferredSizeWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => const _NavigationDrawer(),
+      builder: (modalContext) => _NavigationDrawer(
+        currentRoute: currentRoute,
+        onNavigate: (String route) {
+          Navigator.of(modalContext).pop();
+          context.go(route);
+        },
+      ),
     );
   }
 }
 
 /// Drawer de navegación para móviles
 class _NavigationDrawer extends StatelessWidget {
-  const _NavigationDrawer();
+  final String currentRoute;
+  final void Function(String route) onNavigate;
+
+  const _NavigationDrawer({
+    required this.currentRoute,
+    required this.onNavigate,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -198,36 +211,48 @@ class _NavigationDrawer extends StatelessWidget {
                   label: 'Dashboard Principal',
                   route: '/',
                   theme: theme,
+                  isActive: currentRoute == '/',
+                  onTap: () => onNavigate('/'),
                 ),
                 _DrawerItem(
                   icon: Icons.map,
                   label: 'Vista de Mapa',
                   route: '/map',
                   theme: theme,
+                  isActive: currentRoute == '/map',
+                  onTap: () => onNavigate('/map'),
                 ),
                 _DrawerItem(
                   icon: Icons.local_shipping,
                   label: 'Vehículos',
                   route: '/vehicles',
                   theme: theme,
+                  isActive: currentRoute == '/vehicles',
+                  onTap: () => onNavigate('/vehicles'),
                 ),
                 _DrawerItem(
                   icon: Icons.route,
                   label: 'Rutas',
                   route: '/routes',
                   theme: theme,
+                  isActive: currentRoute == '/routes',
+                  onTap: () => onNavigate('/routes'),
                 ),
                 _DrawerItem(
                   icon: Icons.warning_amber,
                   label: 'Alertas',
                   route: '/alerts',
                   theme: theme,
+                  isActive: currentRoute == '/alerts',
+                  onTap: () => onNavigate('/alerts'),
                 ),
                 _DrawerItem(
                   icon: Icons.analytics,
                   label: 'Reportes',
                   route: '/reports',
                   theme: theme,
+                  isActive: currentRoute == '/reports',
+                  onTap: () => onNavigate('/reports'),
                 ),
               ],
             ),
@@ -306,29 +331,27 @@ class _DrawerItem extends StatelessWidget {
   final String label;
   final String route;
   final AppTheme theme;
+  final bool isActive;
+  final VoidCallback onTap;
 
   const _DrawerItem({
     required this.icon,
     required this.label,
     required this.route,
     required this.theme,
+    required this.isActive,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final currentRoute = GoRouterState.of(context).uri.toString();
-    final isActive = currentRoute == route;
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: Material(
         color: isActive ? theme.primary.withOpacity(0.1) : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
-          onTap: () {
-            Navigator.of(context).pop();
-            context.go(route);
-          },
+          onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

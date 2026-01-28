@@ -143,18 +143,41 @@ class VehicleDetailDrawer extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Row(
         children: [
-          // Icono del vehículo
+          // Imagen del vehículo
           Container(
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: _getStatusColor(theme, vehicle).withOpacity(0.1),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: _getStatusColor(theme, vehicle).withOpacity(0.3),
+                width: 2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: _getStatusColor(theme, vehicle).withOpacity(0.2),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-            child: Icon(
-              _getVehicleIcon(vehicle),
-              size: 32,
-              color: _getStatusColor(theme, vehicle),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Image.asset(
+                  _getVehicleImagePath(vehicle),
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Icon(
+                      _getVehicleIcon(vehicle),
+                      size: 32,
+                      color: _getStatusColor(theme, vehicle),
+                    );
+                  },
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 16),
@@ -428,6 +451,17 @@ class VehicleDetailDrawer extends StatelessWidget {
         return Icons.airport_shuttle;
       case VehicleType.car:
         return Icons.directions_car;
+    }
+  }
+
+  String _getVehicleImagePath(Vehicle vehicle) {
+    switch (vehicle.type) {
+      case VehicleType.truck:
+        return '/images/autos/trk.png';
+      case VehicleType.van:
+        return '/images/autos/van.png';
+      case VehicleType.car:
+        return '/images/autos/car.png';
     }
   }
 
