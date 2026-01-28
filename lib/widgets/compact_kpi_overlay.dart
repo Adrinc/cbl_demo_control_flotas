@@ -4,7 +4,6 @@ import 'package:nethive_neo/providers/fleet_provider.dart';
 import 'package:nethive_neo/providers/vehicle_animation_provider.dart';
 import 'package:nethive_neo/providers/fleet_view_provider.dart';
 import 'package:nethive_neo/theme/theme.dart';
-import 'package:nethive_neo/models/models.dart';
 
 /// Overlay compacto de KPIs que se superpone al mapa
 /// Muestra métricas clave en un header flotante y compacto

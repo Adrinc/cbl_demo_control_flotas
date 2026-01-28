@@ -36,6 +36,7 @@ abstract class AppTheme {
   abstract Color primaryBackground;
   abstract Color secondaryBackground;
   abstract Color tertiaryBackground;
+  abstract Color surfaceContainerColor;
   abstract Color transparentBackground;
   abstract Color primaryText;
   abstract Color secondaryText;
@@ -61,6 +62,7 @@ abstract class AppTheme {
   Color get background => primaryBackground;
   Color get cardBackground => secondaryBackground;
   Color get hoverBackground => tertiaryBackground;
+  Color get surfaceContainer => surfaceContainerColor;
   Color get textPrimary => primaryText;
   Color get textSecondary => secondaryText;
   Color get textTertiary => tertiaryText;
@@ -105,6 +107,9 @@ class LightModeTheme extends AppTheme {
   Color secondaryBackground = const Color(0xFFFFFFFF); // Tarjetas blancas
   @override
   Color tertiaryBackground = const Color(0xFFF1F5F9); // Hover
+  @override
+  Color surfaceContainerColor =
+      const Color(0xFFE2E8F0); // Superficie intermedia
   @override
   Color transparentBackground = const Color(0xFF64748B).withOpacity(.1);
   @override
@@ -154,6 +159,9 @@ class DarkModeTheme extends AppTheme {
   Color secondaryBackground = const Color(0xFF1E293B); // Tarjetas oscuras
   @override
   Color tertiaryBackground = const Color(0xFF334155); // Hover oscuro
+  @override
+  Color surfaceContainerColor =
+      const Color(0xFF1E293B); // Superficie intermedia oscura
   @override
   Color transparentBackground = const Color(0xFF64748B).withOpacity(.2);
   @override

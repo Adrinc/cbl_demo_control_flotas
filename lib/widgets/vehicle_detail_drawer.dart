@@ -10,10 +10,12 @@ import 'package:nethive_neo/data/routes_data.dart';
 /// Muestra información completa, alertas y acciones
 class VehicleDetailDrawer extends StatelessWidget {
   final String vehicleId;
+  final VoidCallback? onClose;
 
   const VehicleDetailDrawer({
     super.key,
     required this.vehicleId,
+    this.onClose,
   });
 
   @override
@@ -128,7 +130,7 @@ class VehicleDetailDrawer extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           ElevatedButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: onClose ?? () {},
             child: const Text('Cerrar'),
           ),
         ],
@@ -182,7 +184,7 @@ class VehicleDetailDrawer extends StatelessWidget {
           // Botón cerrar
           IconButton(
             icon: Icon(Icons.close, color: theme.textSecondary),
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: onClose ?? () {},
           ),
         ],
       ),
@@ -385,7 +387,7 @@ class VehicleDetailDrawer extends StatelessWidget {
           onTap: () {
             final mapProvider = context.read<MapControllerProvider>();
             mapProvider.centerOnVehicle(vehicle.position);
-            Navigator.of(context).pop();
+            if (onClose != null) onClose!();
           },
           theme: theme,
         ),

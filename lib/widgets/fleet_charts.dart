@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:nethive_neo/models/models.dart';
+import 'package:nethive_neo/providers/fleet_provider.dart';
 import 'package:nethive_neo/providers/fleet_view_provider.dart';
 import 'package:nethive_neo/theme/theme.dart';
 
@@ -15,47 +16,307 @@ class FleetChartsView extends StatelessWidget {
     required this.vehicles,
   }) : super(key: key);
 
+  /// Header del dashboard con título, KPIs y botón toggle
+  Widget _buildDashboardHeader(
+      BuildContext context, bool isMobile, FleetProvider fleetProvider) {
+    final theme = AppTheme.of(context);
+    final viewProvider = context.watch<FleetViewProvider>();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Fila con título y botón toggle
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Análisis de Flota',
+                    style: TextStyle(
+                      fontSize: isMobile ? 22 : 28,
+                      fontWeight: FontWeight.bold,
+                      color: theme.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Visualización de datos y estadísticas en tiempo real',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: theme.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+            // Botón toggle para volver al mapa
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: viewProvider.showMapView,
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isMobile ? 12 : 16,
+                    vertical: isMobile ? 8 : 10,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [theme.primary, theme.primary.withOpacity(0.8)],
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: theme.primary.withOpacity(0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.map,
+                        size: isMobile ? 18 : 20,
+                        color: Colors.white,
+                      ),
+                      if (!isMobile) ...[
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Ver Mapa',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        // KPIs compactos
+        if (!isMobile)
+          _buildCompactKPIs(context, fleetProvider)
+        else
+          _buildMobileKPIs(context, fleetProvider),
+      ],
+    );
+  }
+
+  /// KPIs en formato compacto para desktop
+  Widget _buildCompactKPIs(BuildContext context, FleetProvider fleetProvider) {
+    final theme = AppTheme.of(context);
+    final activeCount = fleetProvider.vehicles
+        .where((v) => v.status == VehicleStatus.active)
+        .length;
+    final totalCount = fleetProvider.vehicles.length;
+    final uptime = 94.8; // Promedio de uptime de la flota
+    final efficiency = 87.3; // Eficiencia promedio de la flota
+    final alertsCount = fleetProvider.vehicles
+        .where((v) => v.status == VehicleStatus.alert)
+        .length;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.cardBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.cardBackground.withOpacity(0.5)),
+      ),
+      child: Row(
+        children: [
+          _buildKPIItem(context, Icons.local_shipping, 'Activos',
+              '$activeCount/$totalCount', theme.success),
+          _buildKPIDivider(theme),
+          _buildKPIItem(context, Icons.schedule, 'Uptime',
+              '${uptime.toStringAsFixed(1)}%', theme.primary),
+          _buildKPIDivider(theme),
+          _buildKPIItem(context, Icons.speed, 'Eficiencia',
+              '${efficiency.toStringAsFixed(1)}%', theme.primary),
+          _buildKPIDivider(theme),
+          _buildKPIItem(
+              context,
+              Icons.warning_amber,
+              'Alertas',
+              alertsCount.toString(),
+              alertsCount > 0 ? theme.error : theme.textSecondary),
+        ],
+      ),
+    );
+  }
+
+  /// KPIs en grid para móvil
+  Widget _buildMobileKPIs(BuildContext context, FleetProvider fleetProvider) {
+    final theme = AppTheme.of(context);
+    final activeCount = fleetProvider.vehicles
+        .where((v) => v.status == VehicleStatus.active)
+        .length;
+    final totalCount = fleetProvider.vehicles.length;
+    final uptime = 94.8; // Promedio de uptime de la flota
+    final efficiency = 87.3; // Eficiencia promedio de la flota
+    final alertsCount = fleetProvider.vehicles
+        .where((v) => v.status == VehicleStatus.alert)
+        .length;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: theme.cardBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.cardBackground.withOpacity(0.5)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                  child: _buildMobileKPIItem(context, Icons.local_shipping,
+                      'Activos', '$activeCount/$totalCount', theme.success)),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: _buildMobileKPIItem(context, Icons.schedule, 'Uptime',
+                      '${uptime.toStringAsFixed(1)}%', theme.primary)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                  child: _buildMobileKPIItem(context, Icons.speed, 'Eficiencia',
+                      '${efficiency.toStringAsFixed(1)}%', theme.primary)),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: _buildMobileKPIItem(
+                      context,
+                      Icons.warning_amber,
+                      'Alertas',
+                      alertsCount.toString(),
+                      alertsCount > 0 ? theme.error : theme.textSecondary)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildKPIItem(BuildContext context, IconData icon, String label,
+      String value, Color color) {
+    final theme = AppTheme.of(context);
+    return Expanded(
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, size: 20, color: color),
+          ),
+          const SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: theme.textSecondary,
+                ),
+              ),
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: theme.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildKPIDivider(AppTheme theme) {
+    return Container(
+      height: 40,
+      width: 1,
+      color: theme.textSecondary.withOpacity(0.2),
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+    );
+  }
+
+  Widget _buildMobileKPIItem(BuildContext context, IconData icon, String label,
+      String value, Color color) {
+    final theme = AppTheme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withOpacity(0.2)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: theme.textSecondary,
+                  ),
+                ),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: theme.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = AppTheme.of(context);
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < 768;
+    final fleetProvider = context.watch<FleetProvider>();
 
     return SingleChildScrollView(
-      padding: EdgeInsets.all(isMobile ? 16 : 24),
+      padding: EdgeInsets.only(
+        left: isMobile ? 16 : 24,
+        right: isMobile ? 16 : 24,
+        top: isMobile ? 12 : 16,
+        bottom: isMobile ? 12 : 16,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header con título y botón toggle
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Análisis de Flota',
-                      style: TextStyle(
-                        fontSize: isMobile ? 22 : 28,
-                        fontWeight: FontWeight.bold,
-                        color: theme.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Visualización de datos y estadísticas en tiempo real',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: theme.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              _DashboardToggleButton(isMobile: isMobile),
-            ],
-          ),
+          // Header con título, KPIs y botón toggle
+          _buildDashboardHeader(context, isMobile, fleetProvider),
           const SizedBox(height: 24),
 
           // Gráficos en grid responsive
@@ -406,65 +667,4 @@ class _FuelData {
   final Color color;
 
   _FuelData(this.level, this.count, this.color);
-}
-
-/// Botón para volver a la vista de mapa desde el dashboard
-class _DashboardToggleButton extends StatelessWidget {
-  final bool isMobile;
-
-  const _DashboardToggleButton({required this.isMobile});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = AppTheme.of(context);
-    final viewProvider = context.read<FleetViewProvider>();
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: viewProvider.showMapView,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: isMobile ? 12 : 16,
-            vertical: isMobile ? 8 : 10,
-          ),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [theme.primary, theme.primary.withOpacity(0.8)],
-            ),
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: theme.primary.withOpacity(0.3),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.map,
-                size: isMobile ? 18 : 20,
-                color: Colors.white,
-              ),
-              if (!isMobile) ...[
-                const SizedBox(width: 8),
-                const Text(
-                  'Ver Mapa',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

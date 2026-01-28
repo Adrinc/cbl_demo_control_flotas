@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:nethive_neo/helpers/constants.dart';
 import 'package:nethive_neo/providers/fleet_provider.dart';
 import 'package:nethive_neo/providers/fleet_view_provider.dart';
 import 'package:nethive_neo/theme/theme.dart';
-import 'package:nethive_neo/widgets/fleet_sidebar.dart';
-import 'package:nethive_neo/widgets/fleet_app_bar.dart';
 import 'package:nethive_neo/widgets/fleet_map.dart';
 import 'package:nethive_neo/widgets/fleet_charts.dart';
 import 'package:nethive_neo/widgets/compact_kpi_overlay.dart';
@@ -26,33 +23,18 @@ class _FleetDashboardPageState extends State<FleetDashboardPage> {
   @override
   Widget build(BuildContext context) {
     final theme = AppTheme.of(context);
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth < mobileSize;
     final viewProvider = context.watch<FleetViewProvider>();
 
-    return Scaffold(
-      backgroundColor: theme.background,
-      appBar: isMobile ? const FleetAppBar(title: 'Dashboard') : null,
-      body: Row(
-        children: [
-          // Sidebar para desktop (colapsable)
-          if (!isMobile) const FleetSidebar(),
-
-          // Contenido principal
-          Expanded(
-            child: viewProvider.isMapView
-                ? _buildMapView(context, isMobile)
-                : _buildDashboardView(context, isMobile),
-          ),
-        ],
-      ),
+    return Container(
+      color: theme.background,
+      child: viewProvider.isMapView
+          ? _buildMapView(context)
+          : _buildDashboardView(context),
     );
   }
 
   /// Vista de mapa completo con overlay compacto de KPIs
-  Widget _buildMapView(BuildContext context, bool isMobile) {
-    final theme = AppTheme.of(context);
-
+  Widget _buildMapView(BuildContext context) {
     return Stack(
       children: [
         // Mapa a pantalla completa
@@ -69,14 +51,19 @@ class _FleetDashboardPageState extends State<FleetDashboardPage> {
         // Overlay compacto de KPIs en la parte superior
         const CompactKpiOverlay(),
 
-        // Drawer de detalles de vehículo (solo desktop)
-        if (_selectedVehicleId != null && !isMobile)
+        // Drawer de detalles de vehículo
+        if (_selectedVehicleId != null)
           Positioned(
             right: 0,
             top: 0,
             bottom: 0,
             child: VehicleDetailDrawer(
               vehicleId: _selectedVehicleId!,
+              onClose: () {
+                setState(() {
+                  _selectedVehicleId = null;
+                });
+              },
             ),
           ),
       ],
@@ -84,9 +71,10 @@ class _FleetDashboardPageState extends State<FleetDashboardPage> {
   }
 
   /// Vista de dashboard con gráficos profesionales
-  Widget _buildDashboardView(BuildContext context, bool isMobile) {
+  Widget _buildDashboardView(BuildContext context) {
     final fleetProvider = context.watch<FleetProvider>();
 
+    // Dashboard sin overlay - ocupa todo el espacio disponible
     return FleetChartsView(
       vehicles: fleetProvider.vehicles,
     );
