@@ -7,6 +7,9 @@ import 'package:nethive_neo/theme/theme.dart';
 import 'package:provider/provider.dart';
 
 import 'package:nethive_neo/providers/visual_state_provider.dart';
+import 'package:nethive_neo/providers/fleet_provider.dart';
+import 'package:nethive_neo/providers/vehicle_simulation_provider.dart';
+import 'package:nethive_neo/providers/map_controller_provider.dart';
 import 'package:nethive_neo/helpers/globals.dart';
 import 'package:url_strategy/url_strategy.dart';
 import 'package:flutter_portal/flutter_portal.dart';
@@ -25,8 +28,20 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
+        // Estado visual general
         ChangeNotifierProvider(
             create: (context) => VisualStateProvider(context)),
+
+        // Fleet Management providers
+        ChangeNotifierProvider(create: (context) => FleetProvider()),
+        ChangeNotifierProvider(create: (context) => MapControllerProvider()),
+        ChangeNotifierProxyProvider<FleetProvider, VehicleSimulationProvider>(
+          create: (context) => VehicleSimulationProvider(
+            context.read<FleetProvider>(),
+          ),
+          update: (context, fleetProvider, previous) =>
+              previous ?? VehicleSimulationProvider(fleetProvider),
+        ),
       ],
       child: const MyApp(),
     ),

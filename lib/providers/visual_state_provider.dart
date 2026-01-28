@@ -167,6 +167,17 @@ class VisualStateProvider extends ChangeNotifier {
     isTaped[index] = true;
   }
 
+  // Theme mode management for Fleet Management
+  ThemeMode _themeMode = ThemeMode.system;
+
+  ThemeMode get themeMode => _themeMode;
+
+  void setThemeMode(ThemeMode mode) {
+    _themeMode = mode;
+    AppTheme.saveThemeMode(mode);
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     primaryColorLightController.dispose();

@@ -46,6 +46,26 @@ abstract class AppTheme {
   abstract Color success;
   abstract Color formBackground;
 
+  // Fleet Management specific colors
+  abstract Color vehicleActive;
+  abstract Color vehicleMaintenance;
+  abstract Color vehicleStopped;
+  abstract Color vehicleAlert;
+  abstract Color routeColor;
+  abstract Color mapOverlay;
+
+  // Convenient aliases for shorter access
+  Color get primary => primaryColor;
+  Color get secondary => secondaryColor;
+  Color get tertiary => tertiaryColor;
+  Color get background => primaryBackground;
+  Color get cardBackground => secondaryBackground;
+  Color get hoverBackground => tertiaryBackground;
+  Color get textPrimary => primaryText;
+  Color get textSecondary => secondaryText;
+  Color get textTertiary => tertiaryText;
+  Color get divider => tertiaryText;
+
   String get title1Family => typography.title1Family;
   TextStyle get title1 => typography.title1;
   String get title2Family => typography.title2Family;
@@ -103,6 +123,20 @@ class LightModeTheme extends AppTheme {
   Color success = const Color(0xFF10B981); // Verde success
   @override
   Color formBackground = const Color(0xFF2563EB).withOpacity(.05);
+
+  // Fleet Management colors
+  @override
+  Color vehicleActive = const Color(0xFF10B981); // Verde activo
+  @override
+  Color vehicleMaintenance = const Color(0xFFF59E0B); // Ámbar mantenimiento
+  @override
+  Color vehicleStopped = const Color(0xFF64748B); // Gris detenido
+  @override
+  Color vehicleAlert = const Color(0xFFEF4444); // Rojo alerta
+  @override
+  Color routeColor = const Color(0xFF3B82F6); // Azul rutas
+  @override
+  Color mapOverlay = const Color(0xFF2563EB).withOpacity(.15); // Overlay zonas
 }
 
 class DarkModeTheme extends AppTheme {
@@ -138,6 +172,21 @@ class DarkModeTheme extends AppTheme {
   Color success = const Color(0xFF10B981); // Verde success
   @override
   Color formBackground = const Color(0xFF3B82F6).withOpacity(.1);
+
+  // Fleet Management colors (más claros para dark mode)
+  @override
+  Color vehicleActive = const Color(0xFF34D399); // Verde más claro
+  @override
+  Color vehicleMaintenance = const Color(0xFFFBBF24); // Ámbar más claro
+  @override
+  Color vehicleStopped = const Color(0xFF94A3B8); // Gris más claro
+  @override
+  Color vehicleAlert = const Color(0xFFF87171); // Rojo más claro
+  @override
+  Color routeColor = const Color(0xFF60A5FA); // Azul más claro
+  @override
+  Color mapOverlay =
+      const Color(0xFF3B82F6).withOpacity(.25); // Overlay más visible
 }
 
 extension TextStyleHelper on TextStyle {

@@ -1,19 +1,28 @@
-# Copilot Instructions for CBLuna Dashboard Demos
+# Copilot Instructions for CBLuna Fleet Management Demo
 
 ## Project Overview
-**CBLuna Dashboard Demos** is a cross-platform Flutter demo application (Web, Windows, iOS, Android, macOS, Linux) showcasing multiple interactive dashboards with different themes and data visualization styles. Built with Provider state management, responsive design, and advanced chart/graph components. **This is a pure demo application with hardcoded data - NO backend connections, NO authentication, NO data persistence.**
+**CBLuna Fleet Management Demo** is a cross-platform Flutter demo application (Web, Windows, iOS, Android, macOS, Linux) showcasing an interactive fleet management dashboard with real-time vehicle tracking, status management, and route simulation. Built with Provider state management, responsive design, and OpenStreetMap integration. **This is a pure demo application with hardcoded data - NO backend connections, NO authentication, NO data persistence.**
 
-**Purpose**: Demonstrate CBLuna's dashboard creation capabilities through varied, visually-appealing examples of business intelligence interfaces.
+**Purpose**: Demonstrate CBLuna's capabilities in creating enterprise-grade fleet management solutions for potential clients evaluating logistics and transportation technology services.
+
+**Key Demo Features**:
+- 🗺️ **Interactive Map**: Real-time vehicle tracking with OpenStreetMap (flutter_map)
+- 🚗 **Vehicle Management**: 12-15 vehicles with live status updates (Active/Maintenance/Stopped/Alert)
+- 📍 **Route Simulation**: Animated vehicle movement along predefined routes with speed controls (1x/2x/4x)
+- 📊 **Live KPIs**: Fleet metrics (active vehicles, uptime, efficiency, alerts)
+- 🎮 **Interactive Demo**: Full state management without backend - all changes visual only
+- 📱 **Responsive Design**: Desktop (sidebar) + Mobile (top bar) optimized layouts
 
 ## Architecture Patterns
 
 ### State Management
 - **Provider Pattern**: Uses `provider: ^6.1.1` for dependency injection and state management
 - **Key Providers** (in `lib/providers/`):
-  - `DashboardNavigationProvider()`: Handles switching between different dashboards
-  - `ThemeProvider()`: Manages dynamic theme changes per dashboard
-  - Demo-specific providers for UI state only
+  - `FleetProvider()`: Manages fleet data, vehicle states, and simulation controls
+  - `VehicleSimulationProvider()`: Handles real-time vehicle movement animation
+  - `MapControllerProvider()`: Controls map interactions, zoom, and camera position
 - **Setup**: Providers are registered in `main()` via `MultiProvider` before app initialization
+- **Simulation Loop**: Uses `Timer.periodic` (1-2s intervals) for vehicle position updates
 - Reference: [lib/main.dart](lib/main.dart)
 
 ### Routing
@@ -21,26 +30,28 @@
 - **Key Config**: Single router file at [lib/router/router.dart](lib/router/router.dart)
 - **URL Strategy**: Uses `url_strategy: ^0.2.0` to remove `#` from web URLs (configured in `main()`)
 - **No Authentication**: Direct access to dashboard view - no login required
-- Routes: `/` (main dashboard container), `/dashboard/:dashboardId`, external redirect to `https://cbluna.com/`
+- Routes: `/` (fleet dashboard), `/vehicle/:id` (vehicle detail), external redirect to `https://cbluna.com/`
 
 ### Theme System
-- **Dynamic Theming**: Each dashboard has its own color palette and visual identity
-- **Dashboard Themes**:
-  - Sales Dashboard: Professional blue/green corporate (#2563EB, #10B981)
-  - Video Content Dashboard: Purple/pink creative (#8B5CF6, #EC4899)
-  - Additional dashboards: Unique palettes matching their domain
-- **Light/Dark Modes**: All dashboards support both modes with appropriate color adjustments
+- **Fleet Management Theme**: Single cohesive color palette for logistics/tracking interface
+- **Color Scheme**:
+  - Primary: Professional blue (#2563EB) for corporate identity
+  - Vehicle States: Semantic colors (Green: Active, Amber: Maintenance, Grey: Stopped, Red: Alert)
+  - Map Elements: Blue routes, semi-transparent overlays
+- **Light/Dark Modes**: Full support with adjusted contrast for both modes
 - **Storage**: Theme preference saved via `SharedPreferences` under key `__theme_mode__`
-- **Theme Switching**: Automatically changes when navigating between dashboards
+- **Toggle**: Theme switcher in sidebar (desktop) or menu (mobile)
 - Font: Uses `google_fonts: ^6.2.1` with Poppins as primary font
 
 ### Data Layer (Mock/Hardcoded)
 - **Mock Data**: All data in [lib/data/mock_data.dart](lib/data/mock_data.dart)
-  - Sales dashboard: Revenue, clients, sales trends, KPIs (20-30 records)
-  - Video dashboard: Views, top videos, categories, subscribers (15-25 records)
-  - Additional dashboard data as needed
+  - Fleet: 12-15 vehicles with IDs (TRK-021, VAN-005, etc.)
+  - Vehicle data: Status, position (LatLng), speed, fuel, driver, alerts
+  - Routes: Predefined waypoint arrays for simulation (5-8 routes)
+  - KPIs: Uptime, efficiency, active count, alert count
 - **No Persistence**: Changes exist only in memory during session
-- **No Backend**: Zero API calls, zero database queries
+- **No Backend**: Zero API calls, zero GPS tracking, zero database queries
+- **Simulation**: `Timer.periodic` updates vehicle positions along predefined routes
 - **Models**: Simplified models in [lib/models/](lib/models/) for demo data structure
 
 ## Project Structure
@@ -49,42 +60,50 @@
 lib/
 ├── main.dart              # App entry, MultiProvider setup
 ├── data/                  # Mock/hardcoded data
-│   ├── mock_data.dart     # All demo data (sales, videos, KPIs)
-│   ├── sales_data.dart    # Sales dashboard specific data
-│   └── video_data.dart    # Video content dashboard data
+│   ├── mock_data.dart     # All demo data (fleet, vehicles, routes, KPIs)
+│   └── routes_data.dart   # Predefined route waypoints for simulation
 ├── functions/             # Pure utility functions (formatting, validation)
 ├── helpers/               # Shared utilities and constants
-│   ├── constants.dart     # Demo constants (breakpoints, dashboard IDs)
+│   ├── constants.dart     # Demo constants (breakpoints, fleet config)
 │   ├── globals.dart       # Global state (prefs, navigation keys)
 │   └── color_extension.dart, scroll_behavior.dart
 ├── internationalization/  # i18n with intl package (multi-language support)
-├── models/                # Simplified Dart models (SalesSummary, VideoStats, etc.)
-├── pages/                 # Full-page widgets (dashboard container)
-│   ├── dashboard_container/  # Main container with sidebar
-│   ├── dashboards/          # Individual dashboard pages
-│   │   ├── sales_dashboard/
-│   │   ├── video_dashboard/
-│   │   └── ...
-│   └── page_not_found/      # 404 fallback
+├── models/                # Simplified Dart models
+│   ├── vehicle.dart       # Vehicle model (id, status, position, etc.)
+│   ├── route.dart         # Route model (waypoints, origin, destination)
+│   ├── alert.dart         # Alert model
+│   └── models.dart        # Barrel file
+├── pages/                 # Full-page widgets
+│   ├── fleet_dashboard/   # Main dashboard with map + KPIs
+│   ├── vehicle_detail/    # Vehicle detail view
+│   └── page_not_found/    # 404 fallback
 ├── providers/             # ChangeNotifier providers for UI state
-│   ├── dashboard_navigation_provider.dart  # Dashboard switching
-│   └── theme_provider.dart                 # Dynamic theme management
+│   ├── fleet_provider.dart           # Fleet data & vehicle state management
+│   ├── vehicle_simulation_provider.dart  # Real-time movement simulation
+│   └── map_controller_provider.dart  # Map camera & interaction controls
 ├── router/                # GoRouter configuration
-├── theme/                 # Theme definitions, dynamic color palettes
-│   ├── theme.dart         # Base theme system
-│   ├── dashboard_themes.dart  # Individual dashboard color schemes
-│   └── theme_provider.dart    # Theme switching logic
+├── theme/                 # Theme definitions
+│   └── theme.dart         # Fleet management color palette
 └── widgets/               # Reusable UI components
-    ├── sidebar/           # Sidebar navigation widget
-    ├── kpi_card.dart      # KPI display cards
-    ├── chart_widgets/     # Chart/graph components
+    ├── fleet_sidebar.dart          # Desktop navigation sidebar
+    ├── fleet_app_bar.dart          # Mobile top bar
+    ├── demo_badge.dart             # "MODO DEMO" badge
+    ├── fleet_map.dart              # Interactive map widget
+    ├── vehicle_marker.dart         # Map markers with status colors
+    ├── vehicle_list_item.dart      # Vehicle card in list
+    ├── vehicle_detail_drawer.dart  # Detail panel/drawer
+    ├── route_drawer.dart           # Route lines on map
+    ├── simulation_controls.dart    # Play/Pause + speed controls
+    ├── kpi_card.dart               # KPI display cards
     └── ...
 ```
 
 ## Critical Dependencies & Integration Points
 
 ### UI Libraries
-- **fl_chart**: Chart rendering for dashboard graphs and data visualization
+- **flutter_map**: OpenStreetMap integration for interactive maps
+- **flutter_map_cancellable_tile_provider**: Performance optimization for tile loading
+- **latlong2**: Geographic coordinate calculations (LatLng)
 - **google_fonts**: Typography via Poppins font
 - **provider**: State management
 - **go_router**: Navigation and routing
@@ -163,12 +182,12 @@ flutter build ios --release      # iOS
 1. **No backend**: This is a pure demo - no APIs, no database, no real persistence
 2. **Mock data only**: All data in [lib/data/mock_data.dart](lib/data/mock_data.dart) - changes live in memory
 3. **No authentication**: Direct access to dashboards - no login page
-4. **Dynamic theming**: Each dashboard has unique color palette that switches automatically
+4. **Single theme**: Fleet management theme (blue/green/amber/red) with light/dark mode support
 5. **Sidebar navigation**: Fixed sidebar with dashboard list + exit button to https://cbluna.com/
-6. **fl_chart**: Primary charting library for graphs and data visualization
+6. **OpenStreetMap**: Using flutter_map for interactive vehicle tracking
 
 ## Quick Links
-- **Demo Purpose**: Showcase CBLuna's dashboard creation capabilities
-- **Design System**: Multiple unique palettes per dashboard (Sales: blue/green, Videos: purple/pink, etc.)
-- **Target Audience**: Potential clients evaluating dashboard development services
+- **Demo Purpose**: Showcase CBLuna's fleet management capabilities
+- **Design System**: Professional logistics theme (Corporate blue, Vehicle states: Green/Amber/Red/Grey)
+- **Target Audience**: Potential clients evaluating fleet/logistics management solutions
 - **Main Site**: https://cbluna.com/ (exit button destination)

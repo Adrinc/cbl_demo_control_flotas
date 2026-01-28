@@ -1,35 +1,261 @@
-/// Mock data for CBLuna Dashboard Demos
+/// Mock data for CBLuna Fleet Management Demo
 /// All data is hardcoded and lives only in memory during the session
 /// NO backend connections, NO authentication, NO persistence
 library;
 
+import 'package:latlong2/latlong.dart';
+import 'package:nethive_neo/models/models.dart';
+
 /// ============================================================================
-/// SALES DASHBOARD DATA
+/// FLEET MANAGEMENT DATA
 /// ============================================================================
 
-class SalesSummary {
-  final double totalRevenue;
-  final int totalClients;
-  final int totalSales;
-  final double averageTicket;
-  final double monthlyGrowth;
+/// KPIs de la flota
+class FleetKPIs {
+  final double uptime; // Porcentaje de tiempo activo
+  final double efficiency; // Eficiencia operativa
+  final int activeVehicles; // Vehículos activos ahora
+  final int totalVehicles; // Total de vehículos
+  final int alertCount; // Alertas activas
 
-  SalesSummary({
-    required this.totalRevenue,
-    required this.totalClients,
-    required this.totalSales,
-    required this.averageTicket,
-    required this.monthlyGrowth,
+  const FleetKPIs({
+    required this.uptime,
+    required this.efficiency,
+    required this.activeVehicles,
+    required this.totalVehicles,
+    required this.alertCount,
   });
+
+  String get uptimeFormatted => '${uptime.toStringAsFixed(1)}%';
+  String get efficiencyFormatted => '${efficiency.toStringAsFixed(1)}%';
 }
 
-final mockSalesSummary = SalesSummary(
-  totalRevenue: 1250000.00,
-  totalClients: 342,
-  totalSales: 1850,
-  averageTicket: 675.68,
-  monthlyGrowth: 12.5,
+final mockFleetKPIs = const FleetKPIs(
+  uptime: 96.3,
+  efficiency: 98.1,
+  activeVehicles: 10,
+  totalVehicles: 15,
+  alertCount: 3,
 );
+
+/// Alertas activas en el sistema
+final List<Alert> mockAlerts = [
+  Alert(
+    id: 'ALERT-001',
+    vehicleId: 'TRK-021',
+    type: AlertType.maintenance,
+    message: 'Mantenimiento preventivo programado en 2 días',
+    timestamp: DateTime.now().subtract(const Duration(hours: 2)),
+    severity: AlertSeverity.medium,
+    isResolved: false,
+  ),
+  Alert(
+    id: 'ALERT-002',
+    vehicleId: 'VAN-005',
+    type: AlertType.fuel,
+    message: 'Nivel de combustible bajo (18%)',
+    timestamp: DateTime.now().subtract(const Duration(minutes: 25)),
+    severity: AlertSeverity.high,
+    isResolved: false,
+  ),
+  Alert(
+    id: 'ALERT-003',
+    vehicleId: 'CAR-012',
+    type: AlertType.tire,
+    message: 'Presión de neumáticos baja detectada',
+    timestamp: DateTime.now().subtract(const Duration(hours: 5)),
+    severity: AlertSeverity.low,
+    isResolved: false,
+  ),
+];
+
+/// Flota completa de vehículos (15 unidades)
+final List<Vehicle> mockVehicles = [
+  // Camiones (5 unidades)
+  Vehicle(
+    id: 'TRK-021',
+    plate: 'ABC-1234',
+    type: VehicleType.truck,
+    status: VehicleStatus.active,
+    position: const LatLng(19.4326, -99.1332), // Centro CDMX
+    speed: 45.0,
+    fuel: 78.5,
+    driver: 'Juan Pérez',
+    lastUpdate: DateTime.now().subtract(const Duration(seconds: 12)),
+    alertIds: ['ALERT-001'],
+    currentRouteId: 'ROUTE-001',
+  ),
+  Vehicle(
+    id: 'TRK-022',
+    plate: 'DEF-5678',
+    type: VehicleType.truck,
+    status: VehicleStatus.active,
+    position: const LatLng(19.4360, -99.1900), // Polanco
+    speed: 52.0,
+    fuel: 65.2,
+    driver: 'María González',
+    lastUpdate: DateTime.now().subtract(const Duration(seconds: 8)),
+    currentRouteId: 'ROUTE-002',
+  ),
+  Vehicle(
+    id: 'TRK-023',
+    plate: 'GHI-9012',
+    type: VehicleType.truck,
+    status: VehicleStatus.maintenance,
+    position: const LatLng(19.4270, -99.1677), // Reforma
+    speed: 0.0,
+    fuel: 92.0,
+    driver: 'Carlos Ramírez',
+    lastUpdate: DateTime.now().subtract(const Duration(minutes: 45)),
+  ),
+  Vehicle(
+    id: 'TRK-024',
+    plate: 'JKL-3456',
+    type: VehicleType.truck,
+    status: VehicleStatus.active,
+    position: const LatLng(19.3497, -99.1622), // Coyoacán
+    speed: 38.0,
+    fuel: 55.8,
+    driver: 'Roberto Silva',
+    lastUpdate: DateTime.now().subtract(const Duration(seconds: 15)),
+    currentRouteId: 'ROUTE-004',
+  ),
+  Vehicle(
+    id: 'TRK-025',
+    plate: 'MNO-7890',
+    type: VehicleType.truck,
+    status: VehicleStatus.stopped,
+    position: const LatLng(19.4870, -99.1270), // Lindavista
+    speed: 0.0,
+    fuel: 48.3,
+    driver: 'Luis Hernández',
+    lastUpdate: DateTime.now().subtract(const Duration(minutes: 20)),
+  ),
+
+  // Vans (6 unidades)
+  Vehicle(
+    id: 'VAN-005',
+    plate: 'PQR-2345',
+    type: VehicleType.van,
+    status: VehicleStatus.alert,
+    position: const LatLng(19.5050, -99.2300), // Satélite
+    speed: 28.0,
+    fuel: 18.0, // Combustible bajo
+    driver: 'Ana Martínez',
+    lastUpdate: DateTime.now().subtract(const Duration(seconds: 5)),
+    alertIds: ['ALERT-002'],
+    currentRouteId: 'ROUTE-006',
+  ),
+  Vehicle(
+    id: 'VAN-006',
+    plate: 'STU-6789',
+    type: VehicleType.van,
+    status: VehicleStatus.active,
+    position: const LatLng(19.2575, -99.1036), // Xochimilco
+    speed: 42.0,
+    fuel: 71.5,
+    driver: 'Pedro López',
+    lastUpdate: DateTime.now().subtract(const Duration(seconds: 10)),
+    currentRouteId: 'ROUTE-005',
+  ),
+  Vehicle(
+    id: 'VAN-007',
+    plate: 'VWX-0123',
+    type: VehicleType.van,
+    status: VehicleStatus.active,
+    position: const LatLng(19.3573, -99.0550), // Iztapalapa
+    speed: 55.0,
+    fuel: 82.3,
+    driver: 'Laura Sánchez',
+    lastUpdate: DateTime.now().subtract(const Duration(seconds: 7)),
+    currentRouteId: 'ROUTE-008',
+  ),
+  Vehicle(
+    id: 'VAN-008',
+    plate: 'YZA-4567',
+    type: VehicleType.van,
+    status: VehicleStatus.active,
+    position: const LatLng(19.4200, -99.1950), // Chapultepec
+    speed: 35.0,
+    fuel: 66.7,
+    driver: 'Miguel Torres',
+    lastUpdate: DateTime.now().subtract(const Duration(seconds: 18)),
+    currentRouteId: 'ROUTE-002',
+  ),
+  Vehicle(
+    id: 'VAN-009',
+    plate: 'BCD-8901',
+    type: VehicleType.van,
+    status: VehicleStatus.stopped,
+    position: const LatLng(19.4000, -99.1620), // Insurgentes
+    speed: 0.0,
+    fuel: 43.2,
+    driver: 'Carmen Flores',
+    lastUpdate: DateTime.now().subtract(const Duration(minutes: 15)),
+  ),
+  Vehicle(
+    id: 'VAN-010',
+    plate: 'EFG-2345',
+    type: VehicleType.van,
+    status: VehicleStatus.maintenance,
+    position: const LatLng(19.3800, -99.2100), // Observatorio
+    speed: 0.0,
+    fuel: 88.9,
+    driver: 'Jorge Mendoza',
+    lastUpdate: DateTime.now().subtract(const Duration(hours: 1)),
+  ),
+
+  // Autos (4 unidades)
+  Vehicle(
+    id: 'CAR-011',
+    plate: 'HIJ-6789',
+    type: VehicleType.car,
+    status: VehicleStatus.active,
+    position: const LatLng(19.4150, -99.0900), // Cerca AICM
+    speed: 62.0,
+    fuel: 59.4,
+    driver: 'Diana Castro',
+    lastUpdate: DateTime.now().subtract(const Duration(seconds: 3)),
+    currentRouteId: 'ROUTE-001',
+  ),
+  Vehicle(
+    id: 'CAR-012',
+    plate: 'KLM-0123',
+    type: VehicleType.car,
+    status: VehicleStatus.alert,
+    position: const LatLng(19.3600, -99.2400), // Santa Fe
+    speed: 25.0,
+    fuel: 73.1,
+    driver: 'Ricardo Morales',
+    lastUpdate: DateTime.now().subtract(const Duration(seconds: 22)),
+    alertIds: ['ALERT-003'],
+    currentRouteId: 'ROUTE-002',
+  ),
+  Vehicle(
+    id: 'CAR-013',
+    plate: 'NOP-4567',
+    type: VehicleType.car,
+    status: VehicleStatus.active,
+    position: const LatLng(19.3100, -99.1900), // CU
+    speed: 48.0,
+    fuel: 85.6,
+    driver: 'Sofía Ruiz',
+    lastUpdate: DateTime.now().subtract(const Duration(seconds: 14)),
+    currentRouteId: 'ROUTE-004',
+  ),
+  Vehicle(
+    id: 'CAR-014',
+    plate: 'QRS-8901',
+    type: VehicleType.car,
+    status: VehicleStatus.active,
+    position: const LatLng(19.4270, -99.1250), // Viaducto
+    speed: 58.0,
+    fuel: 91.2,
+    driver: 'Alejandro Vega',
+    lastUpdate: DateTime.now().subtract(const Duration(seconds: 6)),
+    currentRouteId: 'ROUTE-003',
+  ),
+];
 
 class SalesDataPoint {
   final String month;
