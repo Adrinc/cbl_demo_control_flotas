@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:nethive_neo/providers/visual_state_provider.dart';
 import 'package:nethive_neo/providers/fleet_provider.dart';
 import 'package:nethive_neo/providers/vehicle_simulation_provider.dart';
+import 'package:nethive_neo/providers/vehicle_animation_provider.dart';
 import 'package:nethive_neo/providers/map_controller_provider.dart';
 import 'package:nethive_neo/helpers/globals.dart';
 import 'package:url_strategy/url_strategy.dart';
@@ -35,6 +36,7 @@ void main() async {
         // Fleet Management providers
         ChangeNotifierProvider(create: (context) => FleetProvider()),
         ChangeNotifierProvider(create: (context) => MapControllerProvider()),
+        ChangeNotifierProvider(create: (context) => VehicleAnimationProvider()),
         ChangeNotifierProxyProvider<FleetProvider, VehicleSimulationProvider>(
           create: (context) => VehicleSimulationProvider(
             context.read<FleetProvider>(),
