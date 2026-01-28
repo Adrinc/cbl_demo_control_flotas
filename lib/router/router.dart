@@ -39,8 +39,7 @@ final GoRouter router = GoRouter(
       path: '/routes',
       name: 'routes',
       builder: (BuildContext context, GoRouterState state) {
-        // TODO: Implementar vista de rutas
-        return const AppLayout(child: FleetDashboardPage());
+        return const AppLayout(child: RoutesPage());
       },
     ),
     GoRoute(
