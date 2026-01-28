@@ -215,14 +215,6 @@ class _NavigationDrawer extends StatelessWidget {
                   onTap: () => onNavigate('/'),
                 ),
                 _DrawerItem(
-                  icon: Icons.map,
-                  label: 'Vista de Mapa',
-                  route: '/map',
-                  theme: theme,
-                  isActive: currentRoute == '/map',
-                  onTap: () => onNavigate('/map'),
-                ),
-                _DrawerItem(
                   icon: Icons.local_shipping,
                   label: 'Vehículos',
                   route: '/vehicles',

@@ -46,16 +46,14 @@ final GoRouter router = GoRouter(
       path: '/alerts',
       name: 'alerts',
       builder: (BuildContext context, GoRouterState state) {
-        // TODO: Implementar vista de alertas
-        return const AppLayout(child: FleetDashboardPage());
+        return const AppLayout(child: AlertsPage());
       },
     ),
     GoRoute(
       path: '/reports',
       name: 'reports',
       builder: (BuildContext context, GoRouterState state) {
-        // TODO: Implementar vista de reportes
-        return const AppLayout(child: FleetDashboardPage());
+        return const AppLayout(child: ReportsPage());
       },
     ),
   ],

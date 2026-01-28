@@ -35,7 +35,7 @@ final mockFleetKPIs = const FleetKPIs(
   efficiency: 98.1,
   activeVehicles: 10,
   totalVehicles: 15,
-  alertCount: 3,
+  alertCount: 4,
 );
 
 /// Alertas activas en el sistema
@@ -65,6 +65,16 @@ final List<Alert> mockAlerts = [
     message: 'Presión de neumáticos baja detectada',
     timestamp: DateTime.now().subtract(const Duration(hours: 5)),
     severity: AlertSeverity.low,
+    isResolved: false,
+  ),
+  Alert(
+    id: 'ALERT-004',
+    vehicleId: 'TRK-023',
+    type: AlertType.temperature,
+    message:
+        'CRÍTICO: Sobrecalentamiento del motor detectado - Requiere atención inmediata',
+    timestamp: DateTime.now().subtract(const Duration(minutes: 8)),
+    severity: AlertSeverity.critical,
     isResolved: false,
   ),
 ];
@@ -101,12 +111,13 @@ final List<Vehicle> mockVehicles = [
     id: 'TRK-023',
     plate: 'GHI-9012',
     type: VehicleType.truck,
-    status: VehicleStatus.maintenance,
+    status: VehicleStatus.alert,
     position: const LatLng(19.4270, -99.1677), // Reforma
     speed: 0.0,
     fuel: 92.0,
     driver: 'Carlos Ramírez',
-    lastUpdate: DateTime.now().subtract(const Duration(minutes: 45)),
+    lastUpdate: DateTime.now().subtract(const Duration(minutes: 8)),
+    alertIds: ['ALERT-004'],
   ),
   Vehicle(
     id: 'TRK-024',
