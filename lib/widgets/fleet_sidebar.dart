@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:nethive_neo/helpers/constants.dart';
 import 'package:nethive_neo/providers/visual_state_provider.dart';
+import 'package:nethive_neo/providers/fleet_view_provider.dart';
 import 'package:nethive_neo/theme/theme.dart';
 import 'package:nethive_neo/widgets/demo_badge.dart';
 
@@ -14,9 +15,13 @@ class FleetSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = AppTheme.of(context);
+    final viewProvider = context.watch<FleetViewProvider>();
+    final isCollapsed = viewProvider.isSidebarCollapsed;
 
-    return Container(
-      width: 280,
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+      width: isCollapsed ? 72 : 280,
       decoration: BoxDecoration(
         color: theme.cardBackground,
         boxShadow: [
@@ -31,7 +36,7 @@ class FleetSidebar extends StatelessWidget {
         children: [
           // Header con logo y nombre
           Container(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(isCollapsed ? 12 : 24),
             decoration: BoxDecoration(
               color: theme.primary.withOpacity(0.05),
               border: Border(
@@ -39,52 +44,70 @@ class FleetSidebar extends StatelessWidget {
               ),
             ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 // Logo y nombre de la empresa
-                Row(
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: theme.primary,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.local_shipping,
-                        color: Colors.white,
-                        size: 28,
-                      ),
+                if (isCollapsed)
+                  // Modo colapsado: solo logo
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: theme.primary,
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            companyName,
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: theme.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            'Fleet Management',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: theme.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
+                    child: const Icon(
+                      Icons.local_shipping,
+                      color: Colors.white,
+                      size: 28,
                     ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                // Badge de demo
-                const DemoBadge(size: BadgeSize.small),
+                  )
+                else
+                  // Modo expandido: logo + texto
+                  Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: theme.primary,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.local_shipping,
+                          color: Colors.white,
+                          size: 28,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              companyName,
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: theme.textPrimary,
+                              ),
+                            ),
+                            Text(
+                              'Fleet Management',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: theme.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                if (!isCollapsed) ...[
+                  const SizedBox(height: 16),
+                  const DemoBadge(size: BadgeSize.small),
+                ],
               ],
             ),
           ),
@@ -99,13 +122,7 @@ class FleetSidebar extends StatelessWidget {
                   label: 'Dashboard Principal',
                   route: '/',
                   theme: theme,
-                ),
-                const SizedBox(height: 4),
-                _SidebarItem(
-                  icon: Icons.map,
-                  label: 'Vista de Mapa',
-                  route: '/map',
-                  theme: theme,
+                  isCollapsed: isCollapsed,
                 ),
                 const SizedBox(height: 4),
                 _SidebarItem(
@@ -113,6 +130,7 @@ class FleetSidebar extends StatelessWidget {
                   label: 'Vehículos',
                   route: '/vehicles',
                   theme: theme,
+                  isCollapsed: isCollapsed,
                 ),
                 const SizedBox(height: 4),
                 _SidebarItem(
@@ -120,6 +138,7 @@ class FleetSidebar extends StatelessWidget {
                   label: 'Rutas',
                   route: '/routes',
                   theme: theme,
+                  isCollapsed: isCollapsed,
                 ),
                 const SizedBox(height: 4),
                 _SidebarItem(
@@ -127,6 +146,7 @@ class FleetSidebar extends StatelessWidget {
                   label: 'Alertas',
                   route: '/alerts',
                   theme: theme,
+                  isCollapsed: isCollapsed,
                 ),
                 const SizedBox(height: 4),
                 _SidebarItem(
@@ -134,6 +154,7 @@ class FleetSidebar extends StatelessWidget {
                   label: 'Reportes',
                   route: '/reports',
                   theme: theme,
+                  isCollapsed: isCollapsed,
                 ),
               ],
             ),
@@ -141,7 +162,7 @@ class FleetSidebar extends StatelessWidget {
 
           // Footer con controles
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(isCollapsed ? 8 : 16),
             decoration: BoxDecoration(
               border: Border(
                 top: BorderSide(color: theme.divider, width: 1),
@@ -149,11 +170,16 @@ class FleetSidebar extends StatelessWidget {
             ),
             child: Column(
               children: [
-                // Toggle de tema
-                _ThemeToggle(theme: theme),
-                const SizedBox(height: 12),
-                // Botón de salida a sitio web
-                _ExitButton(theme: theme),
+                // Botón toggle de colapso
+                _CollapseToggleButton(theme: theme, isCollapsed: isCollapsed),
+                if (!isCollapsed) ...[
+                  const SizedBox(height: 12),
+                  // Toggle de tema
+                  _ThemeToggle(theme: theme),
+                  const SizedBox(height: 12),
+                  // Botón de salida a sitio web
+                  _ExitButton(theme: theme),
+                ],
               ],
             ),
           ),
@@ -169,12 +195,14 @@ class _SidebarItem extends StatelessWidget {
   final String label;
   final String route;
   final AppTheme theme;
+  final bool isCollapsed;
 
   const _SidebarItem({
     required this.icon,
     required this.label,
     required this.route,
     required this.theme,
+    this.isCollapsed = false,
   });
 
   @override
@@ -200,37 +228,96 @@ class _SidebarItem extends StatelessWidget {
                   ? Border.all(color: theme.primary.withOpacity(0.3), width: 1)
                   : null,
             ),
-            child: Row(
-              children: [
-                Icon(
-                  icon,
-                  size: 20,
-                  color: isActive ? theme.primary : theme.textSecondary,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight:
-                          isActive ? FontWeight.w600 : FontWeight.normal,
-                      color: isActive ? theme.primary : theme.textPrimary,
+            child: isCollapsed
+                ? Center(
+                    child: Icon(
+                      icon,
+                      size: 24,
+                      color: isActive ? theme.primary : theme.textSecondary,
                     ),
+                  )
+                : Row(
+                    children: [
+                      Icon(
+                        icon,
+                        size: 20,
+                        color: isActive ? theme.primary : theme.textSecondary,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight:
+                                isActive ? FontWeight.w600 : FontWeight.normal,
+                            color: isActive ? theme.primary : theme.textPrimary,
+                          ),
+                        ),
+                      ),
+                      if (isActive)
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: theme.primary,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                    ],
                   ),
-                ),
-                if (isActive)
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: theme.primary,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-              ],
-            ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Botón para colapsar/expandir el sidebar
+class _CollapseToggleButton extends StatelessWidget {
+  final AppTheme theme;
+  final bool isCollapsed;
+
+  const _CollapseToggleButton({
+    required this.theme,
+    required this.isCollapsed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final viewProvider = context.read<FleetViewProvider>();
+
+    return Material(
+      color: theme.primary.withOpacity(0.1),
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        onTap: () => viewProvider.toggleSidebar(),
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: isCollapsed
+              ? Center(
+                  child: Icon(
+                    Icons.chevron_right,
+                    size: 24,
+                    color: theme.primary,
+                  ),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.chevron_left, size: 18, color: theme.primary),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Compactar',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: theme.primary,
+                      ),
+                    ),
+                  ],
+                ),
         ),
       ),
     );

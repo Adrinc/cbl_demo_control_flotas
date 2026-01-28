@@ -4,6 +4,7 @@ import 'package:flutter_map_cancellable_tile_provider/flutter_map_cancellable_ti
 import 'package:provider/provider.dart';
 import 'package:nethive_neo/providers/fleet_provider.dart';
 import 'package:nethive_neo/providers/map_controller_provider.dart';
+import 'package:nethive_neo/providers/vehicle_simulation_provider.dart';
 import 'package:nethive_neo/models/models.dart';
 import 'package:nethive_neo/widgets/vehicle_marker.dart';
 import 'package:nethive_neo/widgets/route_polyline.dart';
@@ -37,6 +38,18 @@ class FleetMapWidget extends StatefulWidget {
 }
 
 class _FleetMapWidgetState extends State<FleetMapWidget> {
+  @override
+  void initState() {
+    super.initState();
+    // Iniciar simulación automáticamente al montar el widget
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final simulationProvider = context.read<VehicleSimulationProvider>();
+      if (!simulationProvider.isPlaying) {
+        simulationProvider.startSimulation();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = AppTheme.of(context);
