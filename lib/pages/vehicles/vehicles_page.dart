@@ -322,7 +322,7 @@ class _VehiclesPageState extends State<VehiclesPage> {
       PlutoColumn(
         title: 'Combustible',
         field: 'fuel',
-        type: PlutoColumnType.number(format: '#,###%'),
+        type: PlutoColumnType.number(),
         width: 160,
         textAlign: PlutoColumnTextAlign.center,
         renderer: (rendererContext) {
