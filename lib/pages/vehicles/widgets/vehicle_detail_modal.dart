@@ -19,7 +19,7 @@ class VehicleDetailModal {
       vehicleType = 'Furgoneta';
     }
 
-    String imagePath = '/images/autos/';
+    String imagePath = './images/autos/';
     switch (vehicleType.toLowerCase()) {
       case 'camión':
         imagePath += 'trk.png';

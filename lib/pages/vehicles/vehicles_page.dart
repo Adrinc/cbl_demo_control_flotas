@@ -42,7 +42,7 @@ class _VehiclesPageState extends State<VehiclesPage> {
         renderer: (rendererContext) {
           final vehicleType = rendererContext.row.cells['type']?.value ?? '';
           final vehicleId = rendererContext.row.cells['id']?.value ?? '';
-          String imagePath = '/images/autos/';
+          String imagePath = './images/autos/';
 
           switch (vehicleType.toLowerCase()) {
             case 'camión':

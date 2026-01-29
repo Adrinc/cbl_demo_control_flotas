@@ -242,11 +242,11 @@ class MapTooltip extends StatelessWidget {
   String _getVehicleImagePath() {
     switch (vehicle.type) {
       case VehicleType.truck:
-        return '/images/autos/trk.png';
+        return './images/autos/trk.png';
       case VehicleType.van:
-        return '/images/autos/van.png';
+        return './images/autos/van.png';
       case VehicleType.car:
-        return '/images/autos/car.png';
+        return './images/autos/car.png';
     }
   }
 }
