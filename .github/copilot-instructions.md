@@ -7,11 +7,15 @@
 
 **Key Demo Features**:
 - 🗺️ **Interactive Map**: Real-time vehicle tracking with OpenStreetMap (flutter_map)
-- 🚗 **Vehicle Management**: 12-15 vehicles with live status updates (Active/Maintenance/Stopped/Alert)
+- 🚗 **Vehicle Management**: 15 vehicles with live status updates (Active/Maintenance/Stopped/Alert)
 - 📍 **Route Simulation**: Animated vehicle movement along predefined routes with speed controls (1x/2x/4x)
 - 📊 **Live KPIs**: Fleet metrics (active vehicles, uptime, efficiency, alerts)
+- 🚨 **Alerts System**: 4 active alerts with filtering by severity (critical/high/medium/low) and type
+- 📈 **Reports & Analytics**: Interactive charts with Syncfusion (bar, line, donut charts)
+- 🛣️ **Routes Management**: Grid view with PlutoGrid showing route details and status
 - 🎮 **Interactive Demo**: Full state management without backend - all changes visual only
-- 📱 **Responsive Design**: Desktop (sidebar) + Mobile (top bar) optimized layouts
+- 📱 **Responsive Design**: Desktop (collapsible sidebar) + Mobile (drawer) optimized layouts
+- 🌓 **Theme Toggle**: Instant dark/light mode switching with persistence
 
 ## Architecture Patterns
 
@@ -21,6 +25,8 @@
   - `FleetProvider()`: Manages fleet data, vehicle states, and simulation controls
   - `VehicleSimulationProvider()`: Handles real-time vehicle movement animation
   - `MapControllerProvider()`: Controls map interactions, zoom, and camera position
+  - `VisualStateProvider()`: Manages theme mode (light/dark) with instant updates
+  - `FleetViewProvider()`: Controls sidebar collapse/expand state
 - **Setup**: Providers are registered in `main()` via `MultiProvider` before app initialization
 - **Simulation Loop**: Uses `Timer.periodic` (1-2s intervals) for vehicle position updates
 - Reference: [lib/main.dart](lib/main.dart)
@@ -30,7 +36,13 @@
 - **Key Config**: Single router file at [lib/router/router.dart](lib/router/router.dart)
 - **URL Strategy**: Uses `url_strategy: ^0.2.0` to remove `#` from web URLs (configured in `main()`)
 - **No Authentication**: Direct access to dashboard view - no login required
-- Routes: `/` (fleet dashboard), `/vehicle/:id` (vehicle detail), external redirect to `https://cbluna.com/`
+- **Routes**: 
+  - `/` - Fleet dashboard (main view with map and KPIs)
+  - `/vehicles` - Vehicles management page
+  - `/routes` - Routes management with PlutoGrid
+  - `/alerts` - Alerts page with filtering and detail modals
+  - `/reports` - Reports and analytics with Syncfusion charts
+  - External redirect to `https://cbluna.com/`
 
 ### Theme System
 - **Fleet Management Theme**: Single cohesive color palette for logistics/tracking interface
@@ -45,10 +57,11 @@
 
 ### Data Layer (Mock/Hardcoded)
 - **Mock Data**: All data in [lib/data/mock_data.dart](lib/data/mock_data.dart)
-  - Fleet: 12-15 vehicles with IDs (TRK-021, VAN-005, etc.)
+  - Fleet: 15 vehicles with IDs (TRK-021, VAN-005, CAR-012, etc.)
   - Vehicle data: Status, position (LatLng), speed, fuel, driver, alerts
   - Routes: Predefined waypoint arrays for simulation (5-8 routes)
-  - KPIs: Uptime, efficiency, active count, alert count
+  - Alerts: 4 active alerts (1 critical, 1 high, 1 medium, 1 low)
+  - KPIs: Uptime (96.3%), efficiency (98.1%), active count (10/15), alert count (4)
 - **No Persistence**: Changes exist only in memory during session
 - **No Backend**: Zero API calls, zero GPS tracking, zero database queries
 - **Simulation**: `Timer.periodic` updates vehicle positions along predefined routes
@@ -76,6 +89,13 @@ lib/
 ├── pages/                 # Full-page widgets
 │   ├── fleet_dashboard/   # Main dashboard with map + KPIs
 │   ├── vehicle_detail/    # Vehicle detail view
+│   ├── alerts/            # Alerts management page
+│   │   ├── alerts_page.dart
+│   │   └── widgets/       # Alert card, detail modal, header
+│   ├── reports/           # Reports and analytics page
+│   │   ├── reports_page.dart
+│   │   └── widgets/       # Charts (Syncfusion), metrics, drivers
+│   ├── routes/            # Routes management with PlutoGrid
 │   └── page_not_found/    # 404 fallback
 ├── providers/             # ChangeNotifier providers for UI state
 │   ├── fleet_provider.dart           # Fleet data & vehicle state management
@@ -104,6 +124,8 @@ lib/
 - **flutter_map**: OpenStreetMap integration for interactive maps
 - **flutter_map_cancellable_tile_provider**: Performance optimization for tile loading
 - **latlong2**: Geographic coordinate calculations (LatLng)
+- **syncfusion_flutter_charts**: Professional charts for reports (bar, line, donut, spline)
+- **pluto_grid**: Advanced data grid for routes management
 - **google_fonts**: Typography via Poppins font
 - **provider**: State management
 - **go_router**: Navigation and routing
@@ -115,6 +137,7 @@ lib/
 - **No persistence**: All changes in memory only
 - **Responsive**: Mobile breakpoint at 768px
 - **External redirect**: Exit button redirects to https://cbluna.com/
+- **Theme switching**: Instant light/dark mode toggle (synced with VisualStateProvider)
 
 ## Important Conventions
 
@@ -185,6 +208,42 @@ flutter build ios --release      # iOS
 4. **Single theme**: Fleet management theme (blue/green/amber/red) with light/dark mode support
 5. **Sidebar navigation**: Fixed sidebar with dashboard list + exit button to https://cbluna.com/
 6. **OpenStreetMap**: Using flutter_map for interactive vehicle tracking
+7. **Syncfusion Charts**: Professional charts in reports page (no overflow issues)
+8. **PlutoGrid**: Advanced data grid for routes management
+
+## Key Pages Overview
+
+### Alerts Page
+- **Location**: [lib/pages/alerts/alerts_page.dart](lib/pages/alerts/alerts_page.dart)
+- **Features**:
+  - Filtering by severity (all/critical/high/medium/low)
+  - Filtering by type (maintenance/fuel/speed/tire/battery/temperature/other)
+  - Toggle for resolved alerts
+  - Desktop: Wrap layout with 520px×230px cards
+  - Mobile: List view with dynamic height
+  - Alert detail modal with full information
+- **Widgets**: AlertCard, AlertDetailModal, AlertsPageHeader
+- **Data**: 4 active alerts from mockAlerts (1 critical temperature alert)
+
+### Reports Page
+- **Location**: [lib/pages/reports/reports_page.dart](lib/pages/reports/reports_page.dart)
+- **Features**:
+  - Period selector (day/week/month/year)
+  - 4 metric cards (vehicles, distance, fuel, efficiency)
+  - Vehicle status chart (horizontal bars with Syncfusion)
+  - Fuel consumption chart (column chart with gradients)
+  - Distance traveled chart (spline area chart)
+  - Top 5 drivers widget with rankings
+- **Charts**: All using Syncfusion Charts (no overflow issues)
+- **Widgets**: MetricCard, VehicleStatusChart, FuelConsumptionChart, DistanceTraveledChart, TopDriversWidget
+
+### Routes Page
+- **Location**: [lib/pages/routes/](lib/pages/routes/)
+- **Features**:
+  - PlutoGrid with professional design
+  - Route management with origin/destination
+  - Status tracking
+  - Responsive grid layout
 
 ## Quick Links
 - **Demo Purpose**: Showcase CBLuna's fleet management capabilities

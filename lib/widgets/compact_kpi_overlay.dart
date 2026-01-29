@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:nethive_neo/providers/fleet_provider.dart';
-import 'package:nethive_neo/providers/vehicle_animation_provider.dart';
+import 'package:nethive_neo/providers/vehicle_simulation_provider.dart';
 import 'package:nethive_neo/providers/fleet_view_provider.dart';
 import 'package:nethive_neo/theme/theme.dart';
 
@@ -211,7 +211,7 @@ class _SimulationMiniControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = AppTheme.of(context);
-    final animationProvider = context.watch<VehicleAnimationProvider>();
+    final simulationProvider = context.watch<VehicleSimulationProvider>();
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -225,12 +225,18 @@ class _SimulationMiniControls extends StatelessWidget {
         children: [
           // Play/Pause
           InkWell(
-            onTap: () => animationProvider.toggleAnimation([]),
+            onTap: () {
+              if (simulationProvider.isPlaying) {
+                simulationProvider.pauseSimulation();
+              } else {
+                simulationProvider.startSimulation();
+              }
+            },
             borderRadius: BorderRadius.circular(6),
             child: Container(
               padding: const EdgeInsets.all(6),
               child: Icon(
-                animationProvider.isAnimating ? Icons.pause : Icons.play_arrow,
+                simulationProvider.isPlaying ? Icons.pause : Icons.play_arrow,
                 size: 18,
                 color: theme.primary,
               ),
@@ -240,7 +246,7 @@ class _SimulationMiniControls extends StatelessWidget {
 
           // Velocidad
           Text(
-            '${animationProvider.animationSpeed.toStringAsFixed(0)}x',
+            '${simulationProvider.speed.toStringAsFixed(0)}x',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
@@ -252,10 +258,10 @@ class _SimulationMiniControls extends StatelessWidget {
           // Botón de velocidad
           InkWell(
             onTap: () {
-              double newSpeed = animationProvider.animationSpeed == 1.0
+              double newSpeed = simulationProvider.speed == 1.0
                   ? 2.0
-                  : (animationProvider.animationSpeed == 2.0 ? 4.0 : 1.0);
-              animationProvider.setAnimationSpeed(newSpeed);
+                  : (simulationProvider.speed == 2.0 ? 4.0 : 1.0);
+              simulationProvider.setSpeed(newSpeed);
             },
             borderRadius: BorderRadius.circular(6),
             child: Container(

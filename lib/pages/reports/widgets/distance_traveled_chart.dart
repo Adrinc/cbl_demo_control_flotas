@@ -36,7 +36,7 @@ class DistanceTraveledChart extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.straighten, color: Colors.blue, size: 20),
+              const Icon(Icons.straighten, color: Colors.blue, size: 20),
               const SizedBox(width: 8),
               Text(
                 'Distancia Recorrida',

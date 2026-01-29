@@ -15,7 +15,7 @@ const int mobileSize = 768;
 
 // Demo information
 const String demoVersion = '1.0.0';
-const String demoTag = '🎮 MODO DEMO';
+const String demoTag = 'MODO DEMO';
 const String demoDisclaimer = 'Datos simulados | Interacción en tiempo real';
 
 // Fleet Management Configuration

@@ -75,6 +75,12 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    // Escuchar cambios en el provider de tema
+    final visualStateProvider = context.watch<VisualStateProvider>();
+    if (_themeMode != visualStateProvider.themeMode) {
+      _themeMode = visualStateProvider.themeMode;
+    }
+
     return Portal(
       child: MaterialApp.router(
         title: 'CBLuna Dashboard Demos',

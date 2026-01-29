@@ -5,6 +5,7 @@ import 'package:nethive_neo/pages/pages.dart';
 import 'package:nethive_neo/pages/fleet_dashboard/fleet_dashboard_page.dart';
 import 'package:nethive_neo/services/navigation_service.dart';
 import 'package:nethive_neo/widgets/app_layout.dart';
+import 'package:nethive_neo/widgets/page_transition.dart';
 
 /// The route configuration.
 final GoRouter router = GoRouter(
@@ -16,44 +17,67 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: '/',
       name: 'dashboard',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppLayout(child: FleetDashboardPage());
+      pageBuilder: (BuildContext context, GoRouterState state) {
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: const AppLayout(child: FleetDashboardPage()),
+          transitionsBuilder: PageTransitions.fadeTransition,
+        );
       },
     ),
     GoRoute(
       path: '/map',
       name: 'map',
-      builder: (BuildContext context, GoRouterState state) {
-        // TODO: Implementar vista dedicada de mapa
-        return const AppLayout(child: FleetDashboardPage());
+      pageBuilder: (BuildContext context, GoRouterState state) {
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: const AppLayout(child: FleetDashboardPage()),
+          transitionsBuilder: PageTransitions.fadeTransition,
+        );
       },
     ),
     GoRoute(
       path: '/vehicles',
       name: 'vehicles',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppLayout(child: VehiclesPage());
+      pageBuilder: (BuildContext context, GoRouterState state) {
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: const AppLayout(child: VehiclesPage()),
+          transitionsBuilder: PageTransitions.fadeTransition,
+        );
       },
     ),
     GoRoute(
       path: '/routes',
       name: 'routes',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppLayout(child: RoutesPage());
+      pageBuilder: (BuildContext context, GoRouterState state) {
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: const AppLayout(child: RoutesPage()),
+          transitionsBuilder: PageTransitions.fadeTransition,
+        );
       },
     ),
     GoRoute(
       path: '/alerts',
       name: 'alerts',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppLayout(child: AlertsPage());
+      pageBuilder: (BuildContext context, GoRouterState state) {
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: const AppLayout(child: AlertsPage()),
+          transitionsBuilder: PageTransitions.fadeTransition,
+        );
       },
     ),
     GoRoute(
       path: '/reports',
       name: 'reports',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppLayout(child: ReportsPage());
+      pageBuilder: (BuildContext context, GoRouterState state) {
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: const AppLayout(child: ReportsPage()),
+          transitionsBuilder: PageTransitions.fadeTransition,
+        );
       },
     ),
   ],

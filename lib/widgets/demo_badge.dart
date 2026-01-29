@@ -45,7 +45,7 @@ class DemoBadge extends StatelessWidget {
         children: [
           if (showIcon) ...[
             Icon(
-              Icons.videogame_asset_rounded,
+              Icons.preview,
               size: dimensions.iconSize,
               color: theme.primaryColor,
             ),
@@ -127,7 +127,7 @@ class DemoBadgeExpanded extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Icons.videogame_asset_rounded,
+                Icons.preview,
                 size: 18,
                 color: theme.primaryColor,
               ),

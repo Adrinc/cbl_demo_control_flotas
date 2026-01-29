@@ -168,13 +168,19 @@ class VisualStateProvider extends ChangeNotifier {
   }
 
   // Theme mode management for Fleet Management
-  ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode _themeMode = AppTheme.themeMode;
 
   ThemeMode get themeMode => _themeMode;
 
   void setThemeMode(ThemeMode mode) {
     _themeMode = mode;
     AppTheme.saveThemeMode(mode);
+    notifyListeners();
+  }
+
+  // Inicializar el tema desde preferencias guardadas
+  void initThemeMode() {
+    _themeMode = AppTheme.themeMode;
     notifyListeners();
   }
 
